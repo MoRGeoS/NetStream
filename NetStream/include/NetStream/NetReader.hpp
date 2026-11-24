@@ -11,18 +11,19 @@
 namespace NetStream
 {
     template <ByteSource Source>
-    class NetReader : BinaryReader<Source>
+    class NetReader : public BinaryReader<Source>
     {
     public:
         template <typename... Args>
             requires (std::constructible_from<Source, Args...>)
-        NetReader(Args&&... args)
+        constexpr NetReader(Args&&... args)
             : BinaryReader<Source>(std::forward<Args>(args)...)
         {
         }
 
         template <std::endian Endian = std::endian::native, typename T>
             requires (std::is_trivially_copyable_v<T>)
+        [[nodiscard]]
         constexpr bool read(T& object)
         {
             using buffer = std::array<uint8_t, sizeof(T)>;
@@ -38,6 +39,22 @@ namespace NetStream
             object = std::bit_cast<T>(destination);
 
             return true;
+        }
+
+        template <typename T>
+            requires (std::is_trivially_copyable_v<T>)
+        [[nodiscard]]
+        constexpr bool readLE(const T& object)
+        {
+            return this->read<std::endian::little>(object);
+        }
+
+        template <typename T>
+            requires (std::is_trivially_copyable_v<T>)
+        [[nodiscard]]
+        constexpr bool readBE(const T& object)
+        {
+            return this->read<std::endian::big>(object);
         }
     };
 }
