@@ -7,3 +7,9 @@
 #include <NetStream/BinaryReader.hpp>
 #include <NetStream/BasicSource.hpp>
 #include <NetStream/NetReader.hpp>
+
+namespace NetStream
+{
+    using BasicNetWriter = NetWriter<BasicSink>;
+    using BasicNetReader = NetReader<BasicSource>;
+}
