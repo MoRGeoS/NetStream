@@ -5,6 +5,8 @@
 #include <array>
 #include <bit>
 
+#include <NetStream/Buffer.hpp>
+
 namespace NetStream
 {
     template <typename T>
@@ -23,7 +25,7 @@ namespace NetStream
     public:
         template <typename... Args>
             requires (std::constructible_from<Source, Args...>)
-        BinaryReader(Args&&... args)
+        constexpr BinaryReader(Args&&... args)
             : m_Source(std::forward<Args>(args)...)
         {
         }
@@ -84,7 +86,7 @@ namespace NetStream
             if consteval
             {
                 buffer destination;
-                if (readBytes(destination.data(), destination.size()) != destination.size())
+                if (this->readBytes(destination.data(), destination.size()) != destination.size())
                     return false;
                 
                 object = std::bit_cast<T>(destination);
@@ -92,8 +94,17 @@ namespace NetStream
             }
             else
             {
-                return readBytes(std::addressof(object), sizeof(T)) == sizeof(T);
+                return this->readBytes(std::addressof(object), sizeof(T)) == sizeof(T);
             }
+        }
+
+        [[nodiscard]]
+        constexpr bool read(const MutableBuffer& buffer, size_t count)
+        {
+            if (buffer.size() < count)
+                return false;
+
+            return this->readBytes(buffer.data(), count) == count;
         }
         
     private:

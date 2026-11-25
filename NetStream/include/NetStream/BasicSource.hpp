@@ -1,8 +1,9 @@
 #pragma once
 
 #include <cstdint>
-#include <cstring>
 #include <algorithm>
+
+#include <NetStream/Buffer.hpp>
 
 namespace NetStream
 {
@@ -11,23 +12,14 @@ namespace NetStream
     public:
         constexpr BasicSource() = default;
 
-        constexpr BasicSource(const uint8_t* buffer, size_t length)
+        constexpr BasicSource(const ConstBuffer& buffer)
             : m_Buffer(buffer)
-            , m_Length(length)
         {
         }
 
-        template <size_t N>
-        constexpr BasicSource(const uint8_t (&buffer)[N])
-            : m_Buffer(buffer)
-            , m_Length(N)
-        {
-        }
-
-        constexpr BasicSource& reset(const uint8_t* buffer = nullptr, size_t length = 0)
+        constexpr BasicSource& reset(const ConstBuffer& buffer = ConstBuffer{})
         {
             m_Buffer = buffer;
-            m_Length = length;
             m_Position = 0;
 
             return *this;
@@ -36,7 +28,7 @@ namespace NetStream
         [[nodiscard]]
         constexpr size_t getLength() const
         {
-            return m_Length;
+            return m_Buffer.size();
         }
 
         [[nodiscard]]
@@ -57,15 +49,18 @@ namespace NetStream
             if (getLength() - getPosition() < count)
                 return 0;
 
-            std::copy_n(m_Buffer + m_Position, count, destination);
+            std::copy_n(
+                static_cast<const uint8_t*>(m_Buffer.data()) + m_Position,
+                count,
+                destination
+            );
             m_Position += count;
 
             return count;
         }
 
     private:
-        const uint8_t* m_Buffer = nullptr;
-        size_t m_Length = 0;
+        ConstBuffer m_Buffer;
         size_t m_Position = 0;
     };
 }

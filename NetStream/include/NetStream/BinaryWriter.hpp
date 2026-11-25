@@ -5,6 +5,8 @@
 #include <array>
 #include <bit>
 
+#include <NetStream/Buffer.hpp>
+
 namespace NetStream
 {
     template <typename T>
@@ -23,7 +25,7 @@ namespace NetStream
     public:
         template <typename... Args>
             requires (std::constructible_from<Sink, Args...>)
-        BinaryWriter(Args&&... args)
+        constexpr BinaryWriter(Args&&... args)
             : m_Sink(std::forward<Args>(args)...)
         {
         }
@@ -84,12 +86,21 @@ namespace NetStream
             if consteval
             {
                 const buffer source = std::bit_cast<buffer>(object);
-                return writeBytes(source.data(), source.size()) == source.size();
+                return this->writeBytes(source.data(), source.size()) == source.size();
             }
             else
             {
-                return writeBytes(std::addressof(object), sizeof(T)) == sizeof(T);
+                return this->writeBytes(std::addressof(object), sizeof(T)) == sizeof(T);
             }
+        }
+
+        [[nodiscard]]
+        constexpr bool write(const ConstBuffer& buffer, size_t count)
+        {
+            if (buffer.size() < count)
+                return false;
+
+            return this->writeBytes(buffer.data(), count) == count;
         }
 
     private:
