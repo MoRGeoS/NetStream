@@ -21,7 +21,7 @@ add_library(NetStream::NetStream ALIAS NetStream)
 
 set_target_properties(NetStream
   PROPERTIES
-    CXX_STANDARD 23
+    CXX_STANDARD 20
     CXX_STANDARD_REQUIRED ON
     CXX_EXTENSIONS OFF
 )

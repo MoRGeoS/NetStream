@@ -83,7 +83,7 @@ namespace NetStream
         {
             using buffer = std::array<uint8_t, sizeof(T)>;
 
-            if consteval
+            if (std::is_constant_evaluated())
             {
                 buffer destination;
                 if (this->readBytes(destination.data(), destination.size()) != destination.size())

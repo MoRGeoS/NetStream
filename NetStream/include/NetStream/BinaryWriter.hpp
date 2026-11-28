@@ -83,7 +83,7 @@ namespace NetStream
         {
             using buffer = std::array<uint8_t, sizeof(T)>;
 
-            if consteval
+            if (std::is_constant_evaluated())
             {
                 const buffer source = std::bit_cast<buffer>(object);
                 return this->writeBytes(source.data(), source.size()) == source.size();
