@@ -71,7 +71,7 @@ namespace NetStream
         }
 
         template <typename T, size_t Extent>
-        constexpr ConstBuffer(const T (&data))
+        constexpr ConstBuffer(const T (&data)[Extent])
             : m_Data(data)
             , m_Length(sizeof(T) * Extent)
         {
