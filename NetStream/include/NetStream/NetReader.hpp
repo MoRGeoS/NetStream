@@ -44,7 +44,7 @@ namespace NetStream
         template <typename T>
             requires (std::is_trivially_copyable_v<T>)
         [[nodiscard]]
-        constexpr bool readLE(const T& object)
+        constexpr bool readLE(T& object)
         {
             return this->read<std::endian::little>(object);
         }
@@ -52,7 +52,7 @@ namespace NetStream
         template <typename T>
             requires (std::is_trivially_copyable_v<T>)
         [[nodiscard]]
-        constexpr bool readBE(const T& object)
+        constexpr bool readBE(T& object)
         {
             return this->read<std::endian::big>(object);
         }
