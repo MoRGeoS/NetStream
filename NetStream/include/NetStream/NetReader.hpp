@@ -6,18 +6,18 @@
 #include <array>
 #include <bit>
 
-#include <NetStream/BinaryReader.hpp>
+#include <NetStream/ByteReader.hpp>
 
 namespace NetStream
 {
     template <ByteSource Source>
-    class NetReader : public BinaryReader<Source>
+    class NetReader : public ByteReader<Source>
     {
     public:
         template <typename... Args>
             requires (std::constructible_from<Source, Args...>)
         constexpr NetReader(Args&&... args)
-            : BinaryReader<Source>(std::forward<Args>(args)...)
+            : ByteReader<Source>(std::forward<Args>(args)...)
         {
         }
 

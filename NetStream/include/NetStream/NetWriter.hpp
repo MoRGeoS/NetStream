@@ -6,18 +6,18 @@
 #include <array>
 #include <bit>
 
-#include <NetStream/BinaryWriter.hpp>
+#include <NetStream/ByteWriter.hpp>
 
 namespace NetStream
 {
     template <ByteSink Sink>
-    class NetWriter : public BinaryWriter<Sink>
+    class NetWriter : public ByteWriter<Sink>
     {
     public:
         template <typename... Args>
             requires (std::constructible_from<Sink, Args...>)
         constexpr NetWriter(Args&&... args)
-            : BinaryWriter<Sink>(std::forward<Args>(args)...)
+            : ByteWriter<Sink>(std::forward<Args>(args)...)
         {
         }
 

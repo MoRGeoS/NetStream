@@ -20,12 +20,12 @@ namespace NetStream
     };
 
     template <ByteSink Sink>
-    class BinaryWriter
+    class ByteWriter
     {
     public:
         template <typename... Args>
             requires (std::constructible_from<Sink, Args...>)
-        constexpr BinaryWriter(Args&&... args)
+        constexpr ByteWriter(Args&&... args)
             : m_Sink(std::forward<Args>(args)...)
         {
         }

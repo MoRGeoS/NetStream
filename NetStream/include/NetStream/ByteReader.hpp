@@ -20,12 +20,12 @@ namespace NetStream
     };
 
     template <ByteSource Source>
-    class BinaryReader
+    class ByteReader
     {
     public:
         template <typename... Args>
             requires (std::constructible_from<Source, Args...>)
-        constexpr BinaryReader(Args&&... args)
+        constexpr ByteReader(Args&&... args)
             : m_Source(std::forward<Args>(args)...)
         {
         }
