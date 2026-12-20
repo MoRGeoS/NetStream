@@ -6,23 +6,22 @@
 #include <array>
 #include <bit>
 
-#include <NetStream/BinaryReader.hpp>
+#include <NetStream/Reader.hpp>
 
 namespace NetStream
 {
-    template <ByteSource Source>
-    class NetReader : public BinaryReader<Source>
+    template <Source Source>
+    class NetReader : public Reader<Source>
     {
     public:
         template <typename... Args>
-            requires (std::constructible_from<Source, Args...>)
-        constexpr NetReader(Args&&... args)
-            : BinaryReader<Source>(std::forward<Args>(args)...)
+        requires (std::constructible_from<Source, Args...>)
+        constexpr NetReader(Args&&... args) : Reader<Source>(std::forward<Args>(args)...)
         {
         }
 
         template <std::endian Endian = std::endian::native, typename T>
-            requires (std::is_trivially_copyable_v<T>)
+        requires (std::is_trivially_copyable_v<T>)
         [[nodiscard]]
         constexpr bool read(T& object)
         {
@@ -42,7 +41,7 @@ namespace NetStream
         }
 
         template <typename T>
-            requires (std::is_trivially_copyable_v<T>)
+        requires (std::is_trivially_copyable_v<T>)
         [[nodiscard]]
         constexpr bool readLE(T& object)
         {
@@ -50,7 +49,7 @@ namespace NetStream
         }
 
         template <typename T>
-            requires (std::is_trivially_copyable_v<T>)
+        requires (std::is_trivially_copyable_v<T>)
         [[nodiscard]]
         constexpr bool readBE(T& object)
         {

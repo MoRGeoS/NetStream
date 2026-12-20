@@ -7,21 +7,19 @@
 
 namespace NetStream
 {
-    class BasicSource
+    class BufferedSink
     {
     public:
-        constexpr BasicSource() = default;
-
-        constexpr BasicSource(const ConstBuffer& buffer)
-            : m_Buffer(buffer)
+        constexpr BufferedSink() = default;
+        
+        constexpr BufferedSink(const MutableBuffer& buffer) : m_Buffer(buffer)
         {
         }
 
-        constexpr BasicSource& reset(const ConstBuffer& buffer = ConstBuffer{})
+        BufferedSink& reset(const MutableBuffer& buffer = {})
         {
             m_Buffer = buffer;
             m_Position = 0;
-
             return *this;
         }
 
@@ -37,30 +35,36 @@ namespace NetStream
             return m_Position;
         }
 
-        constexpr BasicSource& setPosition(size_t position)
+        [[nodiscard]]
+        constexpr size_t getRemaining() const
+        {
+            return getLength() - getPosition();
+        }
+
+        constexpr BufferedSink& setPosition(size_t position)
         {
             m_Position = position;
             return *this;
         }
 
         [[nodiscard]]
-        constexpr size_t readBytes(uint8_t* destination, size_t count)
+        constexpr size_t writeBytes(const uint8_t* source, size_t length)
         {
-            if (getLength() - getPosition() < count)
+            if (getRemaining() < length)
                 return 0;
 
             std::copy_n(
-                static_cast<const uint8_t*>(m_Buffer.data()) + m_Position,
-                count,
-                destination
+                source,
+                length,
+                static_cast<uint8_t*>(m_Buffer.data()) + m_Position
             );
-            m_Position += count;
+            m_Position += length;
 
-            return count;
+            return length;
         }
 
     private:
-        ConstBuffer m_Buffer;
+        MutableBuffer m_Buffer;
         size_t m_Position = 0;
     };
 }

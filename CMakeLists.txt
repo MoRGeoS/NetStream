@@ -1,23 +1,14 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(
-  NetStream
-  VERSION 0.1
-)
+project(NetStream)
 
 file(GLOB_RECURSE INCLUDE_FILES CONFIGURE_DEPENDS
-  ${CMAKE_CURRENT_SOURCE_DIR}NetStream/include/*.hpp
-)
-
-file(GLOB_RECURSE SOURCE_FILES CONFIGURE_DEPENDS
-  ${CMAKE_CURRENT_SOURCE_DIR}NetStream/src/*.hpp
-  ${CMAKE_CURRENT_SOURCE_DIR}NetStream/src/*.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/NetStream/include/*.hpp
 )
 
 add_library(NetStream
-  STATIC
+  INTERFACE
     ${INCLUDE_FILES}
-    ${SOURCE_FILES}
 )
 add_library(NetStream::NetStream ALIAS NetStream)
 
@@ -29,8 +20,6 @@ set_target_properties(NetStream
 )
 
 target_include_directories(NetStream
-  PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}NetStream/include
-  PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}NetStream/src
+  INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/NetStream/include
 )

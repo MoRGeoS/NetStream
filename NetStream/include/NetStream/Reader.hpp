@@ -10,23 +10,19 @@
 namespace NetStream
 {
     template <typename T>
-    concept ByteSource =
-    requires (const T& const_source, T& source, size_t position, uint8_t* destination, size_t length)
+    concept Source =
+    requires (T& source, uint8_t* destination, size_t length)
     {
-        { const_source.getLength()              } -> std::same_as<size_t>;
-        { const_source.getPosition()            } -> std::same_as<size_t>;
-        { source.setPosition(position)          } -> std::same_as<T&>;
         { source.readBytes(destination, length) } -> std::same_as<size_t>;
     };
 
-    template <ByteSource Source>
-    class BinaryReader
+    template <Source Source>
+    class Reader
     {
     public:
         template <typename... Args>
-            requires (std::constructible_from<Source, Args...>)
-        constexpr BinaryReader(Args&&... args)
-            : m_Source(std::forward<Args>(args)...)
+        requires (std::constructible_from<Source, Args...>)
+        constexpr Reader(Args&&... args) : m_Source(std::forward<Args>(args)...)
         {
         }
 
@@ -43,41 +39,13 @@ namespace NetStream
         }
 
         [[nodiscard]]
-        constexpr size_t getLength() const
-        {
-            return m_Source.getLength();
-        }
-
-        [[nodiscard]]
-        constexpr size_t getPosition() const
-        {
-            return m_Source.getPosition();
-        }
-
-        [[nodiscard]]
-        constexpr size_t getRemaining() const
-        {
-            if (getLength() < getPosition())
-            {
-                return 0;
-            }
-
-            return getLength() - getPosition();
-        }
-
-        constexpr Source& setPosition(size_t position)
-        {
-            return m_Source.setPosition(position);
-        }
-
-        [[nodiscard]]
         constexpr size_t readBytes(uint8_t* destination, size_t count)
         {
             return m_Source.readBytes(destination, count);
         }
 
         template <typename T>
-            requires (std::is_trivially_copyable_v<T>)
+        requires (std::is_trivially_copyable_v<T>)
         [[nodiscard]]
         constexpr bool readRaw(T& object)
         {
