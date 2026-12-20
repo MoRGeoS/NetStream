@@ -6,23 +6,22 @@
 #include <array>
 #include <bit>
 
-#include <NetStream/ByteWriter.hpp>
+#include <NetStream/Writer.hpp>
 
 namespace NetStream
 {
-    template <ByteSink Sink>
-    class NetWriter : public ByteWriter<Sink>
+    template <Sink Sink>
+    class NetWriter : public Writer<Sink>
     {
     public:
         template <typename... Args>
-            requires (std::constructible_from<Sink, Args...>)
-        constexpr NetWriter(Args&&... args)
-            : ByteWriter<Sink>(std::forward<Args>(args)...)
+        requires (std::constructible_from<Sink, Args...>)
+        constexpr NetWriter(Args&&... args) : Writer<Sink>(std::forward<Args>(args)...)
         {
         }
 
         template <std::endian Endian = std::endian::native, typename T>
-            requires (std::is_trivially_copyable_v<T>)
+        requires (std::is_trivially_copyable_v<T>)
         [[nodiscard]]
         constexpr bool write(const T& object)
         {
@@ -38,7 +37,7 @@ namespace NetStream
         }
 
         template <typename T>
-            requires (std::is_trivially_copyable_v<T>)
+        requires (std::is_trivially_copyable_v<T>)
         [[nodiscard]]
         constexpr bool writeLE(const T& object)
         {
@@ -46,7 +45,7 @@ namespace NetStream
         }
 
         template <typename T>
-            requires (std::is_trivially_copyable_v<T>)
+        requires (std::is_trivially_copyable_v<T>)
         [[nodiscard]]
         constexpr bool writeBE(const T& object)
         {
