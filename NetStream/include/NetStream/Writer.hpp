@@ -10,23 +10,19 @@
 namespace NetStream
 {
     template <typename T>
-    concept ByteSink =
-    requires (const T& const_sink, T& sink, size_t position, const uint8_t* source, size_t length)
+    concept Sink =
+    requires (T& sink, const uint8_t* source, size_t length)
     {
-        { const_sink.getLength()          } -> std::same_as<size_t>;
-        { const_sink.getPosition()        } -> std::same_as<size_t>;
-        { sink.setPosition(position)      } -> std::same_as<T&>;
         { sink.writeBytes(source, length) } -> std::same_as<size_t>;
     };
 
-    template <ByteSink Sink>
-    class ByteWriter
+    template <Sink Sink>
+    class Writer
     {
     public:
         template <typename... Args>
-            requires (std::constructible_from<Sink, Args...>)
-        constexpr ByteWriter(Args&&... args)
-            : m_Sink(std::forward<Args>(args)...)
+        requires (std::constructible_from<Sink, Args...>)
+        constexpr Writer(Args&&... args) : m_Sink(std::forward<Args>(args)...)
         {
         }
 
@@ -43,41 +39,13 @@ namespace NetStream
         }
 
         [[nodiscard]]
-        constexpr size_t getLength() const
-        {
-            return m_Sink.getLength();
-        }
-
-        [[nodiscard]]
-        constexpr size_t getPosition() const
-        {
-            return m_Sink.getPosition();
-        }
-
-        [[nodiscard]]
-        constexpr size_t getRemaining() const
-        {
-            if (getLength() < getPosition())
-            {
-                return 0;
-            }
-
-            return getLength() - getPosition();
-        }
-
-        constexpr Sink& setPosition(size_t position)
-        {
-            return m_Sink.setPosition(position);
-        }
-
-        [[nodiscard]]
         constexpr size_t writeBytes(const uint8_t* bytes, size_t count)
         {
             return m_Sink.writeBytes(bytes, count);
         }
 
         template <typename T>
-            requires (std::is_trivially_copyable_v<T>)
+        requires (std::is_trivially_copyable_v<T>)
         [[nodiscard]]
         constexpr bool writeRaw(const T& object)
         {
