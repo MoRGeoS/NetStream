@@ -7,21 +7,19 @@
 
 namespace NetStream
 {
-    class BasicSource
+    class BufferedSource
     {
     public:
-        constexpr BasicSource() = default;
-
-        constexpr BasicSource(const ConstBuffer& buffer)
-            : m_Buffer(buffer)
+        constexpr BufferedSource() = default;
+        
+        constexpr BufferedSource(const ConstBuffer& buffer) : m_Buffer(buffer)
         {
         }
 
-        constexpr BasicSource& reset(const ConstBuffer& buffer = ConstBuffer{})
+        BufferedSource& reset(const ConstBuffer& buffer = {})
         {
             m_Buffer = buffer;
             m_Position = 0;
-
             return *this;
         }
 
@@ -37,26 +35,26 @@ namespace NetStream
             return m_Position;
         }
 
-        constexpr BasicSource& setPosition(size_t position)
+        constexpr BufferedSource& setPosition(size_t position)
         {
             m_Position = position;
             return *this;
         }
 
         [[nodiscard]]
-        constexpr size_t readBytes(uint8_t* destination, size_t count)
+        constexpr size_t readBytes(uint8_t* dest, size_t length)
         {
-            if (getLength() - getPosition() < count)
+            if (getLength() - getPosition() < length)
                 return 0;
 
             std::copy_n(
                 static_cast<const uint8_t*>(m_Buffer.data()) + m_Position,
-                count,
-                destination
+                length,
+                dest
             );
-            m_Position += count;
+            m_Position += length;
 
-            return count;
+            return length;
         }
 
     private:
