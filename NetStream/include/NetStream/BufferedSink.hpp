@@ -35,6 +35,12 @@ namespace NetStream
             return m_Position;
         }
 
+        [[nodiscard]]
+        constexpr size_t getRemaining() const
+        {
+            return getLength() - getPosition();
+        }
+
         constexpr BufferedSink& setPosition(size_t position)
         {
             m_Position = position;
@@ -44,7 +50,7 @@ namespace NetStream
         [[nodiscard]]
         constexpr size_t writeBytes(const uint8_t* source, size_t length)
         {
-            if (getLength() - getPosition() < length)
+            if (getRemaining() < length)
                 return 0;
 
             std::copy_n(
