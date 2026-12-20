@@ -13,7 +13,7 @@ file(GLOB_RECURSE SOURCE_FILES CONFIGURE_DEPENDS
 )
 
 add_library(NetStream
-  STATIC
+  INTERFACE
     ${INCLUDE_FILES}
     ${SOURCE_FILES}
 )
@@ -27,8 +27,6 @@ set_target_properties(NetStream
 )
 
 target_include_directories(NetStream
-  PUBLIC
+  INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
-  PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
