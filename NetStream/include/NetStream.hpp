@@ -10,6 +10,9 @@
 
 namespace NetStream
 {
+    using BufferedWriter = Writer<BufferedSink>;
+    using BufferedReader = Reader<BufferedSource>;
+
     using BufferedNetWriter = NetWriter<BufferedSink>;
     using BufferedNetReader = NetReader<BufferedSource>;
 }
